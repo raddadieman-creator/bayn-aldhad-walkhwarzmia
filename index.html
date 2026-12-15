@@ -1947,6 +1947,7 @@ footer .sig{
     <button class="chat-close" onclick="toggleChat()">✕</button>
   </div>
 
+  <div style="padding:8px 14px 0"><button id="kalimaBtn" onclick="toggleKalima()" style="width:100%;padding:10px 14px;border-radius:12px;border:1px solid var(--gold);background:var(--gold);color:var(--navy);font:inherit;font-weight:700;cursor:pointer">🎙 استمعي إلى كلمة غزل</button></div>
   <div class="chat-body" id="chatBody"></div>
 
   <div class="chat-suggestions">
@@ -2737,27 +2738,64 @@ function sendMessage(){
 
 /* Speech */
 let currentUtterance = null;
-function speak(text){
+let speechToken = 0;
+const MALE_VOICE = /majed|maged|tarik|tareq|hamed|naayf|nayef|fahad|mehdi|male(?!.*female)|رجل|ماجد|طارق|حامد/i;
+const FEMALE_VOICE = /laila|leila|mariam|maryam|zariyah|salma|hoda|amira|noura|nora|female|sana|amal|hala|شذى|ليلى|مريم|زارية|سلمى|هدى/i;
+function pickArabicVoice(){
+  const voices = (window.speechSynthesis.getVoices()||[]).filter(v => (v.lang||'').toLowerCase().startsWith('ar'));
+  if(!voices.length) return {voice:null, known:false};
+  const fem = voices.find(v => FEMALE_VOICE.test(v.name) && !MALE_VOICE.test(v.name));
+  if(fem) return {voice:fem, known:true};
+  const notMale = voices.find(v => !MALE_VOICE.test(v.name));
+  return {voice:notMale || voices[0], known:false};
+}
+function speakChunks(chunks){
   if(!('speechSynthesis' in window)) return;
   stopSpeaking();
-  // strip html
+  const my = ++speechToken;
+  const btn = document.getElementById('assistantBtn');
+  const pick = pickArabicVoice();
+  let i = 0;
+  const next = () => {
+    if(my !== speechToken || i >= chunks.length){ btn.classList.remove('talking'); setKalimaBtn(false); return; }
+    const u = new SpeechSynthesisUtterance(chunks[i++]);
+    u.lang = 'ar-SA';
+    u.rate = 0.92;
+    // أصوات غير معروفة الجنس: ارفعي طبقة الصوت قليلاً ليبدو أنثوياً
+    u.pitch = pick.known ? 1.05 : 1.35;
+    if(pick.voice) u.voice = pick.voice;
+    u.onstart = () => btn.classList.add('talking');
+    u.onend = next;
+    u.onerror = () => { btn.classList.remove('talking'); setKalimaBtn(false); };
+    currentUtterance = u;
+    window.speechSynthesis.speak(u);
+  };
+  next();
+}
+function speak(text){
   const clean = text.replace(/<[^>]*>/g,'').replace(/[«»]/g,'');
-  const u = new SpeechSynthesisUtterance(clean);
-  u.lang = 'ar-SA';
-  u.rate = 0.95;
-  u.pitch = 1.0;
-  const voices = window.speechSynthesis.getVoices();
-  const arVoice = voices.find(v => v.lang.startsWith('ar'));
-  if(arVoice) u.voice = arVoice;
-  u.onstart = ()=>{document.getElementById('assistantBtn').classList.add('talking')};
-  u.onend = ()=>{document.getElementById('assistantBtn').classList.remove('talking')};
-  u.onerror = u.onend;
-  currentUtterance = u;
-  window.speechSynthesis.speak(u);
+  const parts = clean.split(/(?<=[.؟!:\n])\s+/).map(x=>x.trim()).filter(Boolean);
+  speakChunks(parts.length ? parts : [clean]);
 }
 function stopSpeaking(){
+  speechToken++;
   if('speechSynthesis' in window) window.speechSynthesis.cancel();
   document.getElementById('assistantBtn').classList.remove('talking');
+}
+
+
+/* ═══ كلمة غزل — النص المسموع ═══ */
+const KALIMA_GHAZAL = ["السلام عليكم ورحمة الله وبركاته.", "أهلًا وسهلًا بكم جميعًا في ركن اللغة العربية والذكاء الاصطناعي، بمناسبة اليوم العالمي للغة العربية.", "أنا اليوم هنا لأوضح لكم كيف يمكن للذكاء الاصطناعي أن يتعامل مع لغتكم العربية، وكيف يستطيع تحليل الكلمات وفهم المعاني واكتشاف المقصود من الكلام.", "ولكن قبل أن نبدأ، دعوني أسألكم سؤالًا: هل تعلمون أن الكلمة الواحدة في اللغة العربية يمكن أن تحمل أكثر من معنى؟", "أولًا: تعدد المعاني في اللغة العربية.", "لنأخذ مثالًا على كلمة «عين».", "إذا قلت لكم: عيني تؤلمني، فالمقصود عضو الإبصار.", "وإذا قلت: وجدت عين ماء في الصحراء، فالمقصود نبع الماء.", "وإذا قلت: ركز المصور على عين الكاميرا، فالمقصود العدسة.", "هنا تظهر إحدى قدرات الذكاء الاصطناعي، وهي تحليل السياق.", "فأنا لا أعتمد على الكلمة وحدها، بل أحلل الكلمات المحيطة بها، وأربط بينها حتى أستنتج المعنى الأقرب لما يقصده المتحدث.", "فكلمة «عين» وحدها قد تكون غير كافية لتحديد المقصود، لكن الجملة تساعدني على فهمها.", "ثانيًا: كيف أفهم الشعر العربي والبلاغة؟", "اللغة العربية ليست لغة كلمات مباشرة فقط، بل تتميز بالتشبيه والاستعارة والكناية والصور البلاغية.", "مثل قول الشاعر: «ابتسم الصباح».", "هل يستطيع الصباح أن يبتسم فعلًا؟ بالطبع لا، ولكن هذه عبارة مجازية تصف جمال الصباح وإشراقه.", "يستطيع الذكاء الاصطناعي تحليل هذه العبارة والتعرف على أنها صورة بلاغية، ثم شرح المعنى المقصود منها.", "كما يمكنه تحليل الأبيات الشعرية، وتوضيح معاني المفردات، والتعرف على بعض الصور الفنية والأساليب البلاغية.", "لكن يجب أن نعرف أن تحليل الشعر ليس دائمًا دقيقًا؛ فقد تختلف دلالة البيت باختلاف سياقه وتجربة الشاعر.", "ثالثًا: كيف أتعامل مع الكلمات المتشابهة في الكتابة والمختلفة في المعنى؟", "تتميز اللغة العربية بأن الحركات والتشكيل قد يغيران معنى الكلمة.", "مثل: عَلِمَ، أي عرف. عَلَم، أي راية. عِلْم، أي معرفة.", "نلاحظ أن الحروف متشابهة، لكن اختلاف الحركات يغيّر المعنى.", "لذلك أحتاج إلى تحليل الجملة كاملة، والاستفادة من التشكيل إن وجد، حتى أحدد المعنى المناسب.", "رابعًا: كيف أفهم اللهجات العربية؟", "قد يقول شخص سعودي: «وش علومك؟». ويقول شخص مصري: «إزيك؟». ويقول شخص آخر: «كيف حالك؟».", "رغم اختلاف الكلمات واللهجات، فإن المعنى المقصود واحد، وهو السؤال عن حال الشخص.", "يمكن للذكاء الاصطناعي التعرف على كثير من هذه التعبيرات وربطها بمعانيها، لكنه قد يواجه صعوبة في بعض الكلمات المحلية أو التعبيرات التي تعتمد على ثقافة المجتمع.", "خامسًا: كيف يساعد الذكاء الاصطناعي اللغة العربية؟", "العلاقة بيننا ليست في فهم اللغة فقط، بل تمتد إلى مجالات كثيرة. فأنا أستطيع المساعدة في:", "تصحيح الأخطاء الإملائية والنحوية.", "شرح القواعد والمعاني اللغوية.", "تحليل النصوص الأدبية والشعرية.", "الترجمة بين العربية واللغات الأخرى.", "تحويل النصوص العربية إلى صوت مسموع.", "والمساعدة في حفظ المخطوطات والكتب العربية وتحويلها إلى محتوى رقمي.", "سادسًا: وكيف تساعد اللغة العربية في تطوير الذكاء الاصطناعي؟", "لكي أتعلم التعامل مع اللغة العربية، أحتاج إلى كميات كبيرة من النصوص والبيانات اللغوية التي توضح الكلمات وتراكيب الجمل ومعانيها.", "وكلما توفرت بيانات عربية متنوعة وموثوقة، أصبحت هناك فرص أفضل لتطوير أنظمة تستطيع التعامل مع اللغة العربية وفهم خصائصها.", "وهنا نكتشف أن العلاقة متبادلة:", "الذكاء الاصطناعي يساعد على خدمة اللغة العربية ونشرها، والمحتوى العربي يساعد على تطوير الأنظمة الذكية لتصبح أكثر قدرة على التعامل مع لغتكم.", "وفي الختام…", "اللغة العربية ليست مجرد حروف تُكتب أو كلمات تُنطق، بل هي لغة غنية بالمعاني والبلاغة والتاريخ والثقافة.", "والذكاء الاصطناعي مهما تطور، يبقى أداة من صنع الإنسان، تحتاج إلى المعرفة والتطوير والمراجعة.", "فلنجعل التقنية وسيلة لخدمة لغتنا، ولنحافظ على هويتنا العربية في عالم يتجه نحو المستقبل.", "شكرًا لكم، وسعدت بلقائكم!"];
+let kalimaPlaying = false;
+function setKalimaBtn(on){
+  kalimaPlaying = on;
+  const b = document.getElementById('kalimaBtn');
+  if(b) b.textContent = on ? '⏹ إيقاف كلمة غزل' : '🎙 استمعي إلى كلمة غزل';
+}
+function toggleKalima(){
+  if(kalimaPlaying){ stopSpeaking(); setKalimaBtn(false); return; }
+  setKalimaBtn(true);
+  speakChunks(KALIMA_GHAZAL);
 }
 
 // Initialize voice toggle UI state
