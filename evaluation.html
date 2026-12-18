@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تقييم الركن | بين الضاد والخوارزمية</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0A1B3D;--navy-2:#17295A;--cream:#F4F8FC;--cream-2:#E7EEF5;--blue:#4FA3D1;--blue-soft:#8BC5E5;--ink:#0A0F1A;--star-off:#C9D6E3;--star-on:#E9A93B;--ok:#1E7A4F;--err:#B3261E}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Kufi Arabic",system-ui,sans-serif;background:linear-gradient(180deg,var(--navy) 0,var(--navy-2) 260px,var(--cream) 260px);color:var(--ink);min-height:100vh}
+header{text-align:center;color:#fff;padding:28px 16px 70px}
+header img{width:84px;height:84px;border-radius:50%;object-fit:cover;background:#fff;border:3px solid var(--blue-soft)}
+header h1{font-size:1.45rem;margin:12px 0 4px;font-weight:800}
+header p{margin:0;color:var(--blue-soft);font-size:.95rem}
+main{max-width:640px;margin:-44px auto 0;padding:0 14px 40px}
+.card{background:#fff;border-radius:18px;box-shadow:0 8px 28px rgba(10,27,61,.14);padding:22px 20px;margin-bottom:16px}
+.card h2{font-size:1.05rem;margin:0 0 4px;color:var(--navy)}
+.hint{margin:0 0 14px;color:#4a5a70;font-size:.9rem;line-height:1.8}
+fieldset{border:0;padding:0;margin:0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--cream-2);flex-wrap:wrap}
+.row:first-of-type{border-top:0}
+.row legend,.row .lbl{font-weight:600;font-size:.98rem;padding:0;float:none;width:auto}
+.stars{display:flex;flex-direction:row-reverse;justify-content:flex-end;gap:2px}
+.stars input{position:absolute;opacity:0;width:1px;height:1px}
+.stars label{font-size:2rem;line-height:1;cursor:pointer;color:var(--star-off);padding:2px 3px;transition:transform .12s}
+.stars label:hover{transform:scale(1.15)}
+.stars input:checked ~ label,.stars label:hover,.stars label:hover ~ label{color:var(--star-on)}
+.stars input:focus-visible + label{outline:3px solid var(--blue);outline-offset:2px;border-radius:6px}
+.opts{display:grid;gap:10px}
+.opt{position:relative}
+.opt input{position:absolute;opacity:0}
+.opt label{display:block;padding:13px 16px;border:2px solid var(--cream-2);border-radius:12px;cursor:pointer;font-weight:600;transition:.15s}
+.opt input:checked + label{border-color:var(--blue);background:#EAF5FB;color:var(--navy)}
+.opt input:focus-visible + label{outline:3px solid var(--blue);outline-offset:2px}
+button{width:100%;padding:15px;border:0;border-radius:14px;background:var(--navy);color:#fff;font:inherit;font-weight:700;font-size:1.05rem;cursor:pointer}
+button:hover{background:var(--navy-2)}
+button:disabled{opacity:.6;cursor:wait}
+#msg{margin:12px 0 0;text-align:center;font-weight:600;min-height:1.4em}
+#msg.err{color:var(--err)}
+#thanks{display:none;text-align:center;padding:36px 20px}
+#thanks .big{font-size:3rem}
+#thanks h2{font-size:1.3rem;margin:8px 0}
+#thanks a{display:inline-block;margin-top:14px;color:var(--navy);font-weight:700}
+footer{text-align:center;color:#5b6b80;font-size:.85rem;padding:0 14px 26px}
+</style>
+</head>
+<body>
+<header>
+  <img src="logo-web.jpg" alt="شعار ركن العربية والذكاء الاصطناعي">
+  <h1>رأيكِ يطوّر الركن</h1>
+  <p>بين الضاد والخوارزمية · العربية والذكاء الاصطناعي</p>
+</header>
+
+<main>
+<form id="f" novalidate>
+  <div class="card">
+    <h2>قيّمي الركن بالنجوم</h2>
+    <p class="hint">اختاري من نجمة إلى خمس نجوم لكل محور، وخمس نجوم هي أعلى تقدير.</p>
+    <fieldset id="rates"></fieldset>
+  </div>
+
+  <div class="card">
+    <h2>هل استفدتِ من الركن؟</h2>
+    <p class="hint">اختاري الإجابة الأقرب لتجربتك.</p>
+    <div class="opts" id="benefit" role="radiogroup" aria-label="الاستفادة من الركن"></div>
+  </div>
+
+  <button type="submit" id="send">إرسال التقييم</button>
+  <p id="msg" role="status" aria-live="polite"></p>
+</form>
+
+<div class="card" id="thanks">
+  <div class="big" aria-hidden="true">🌟</div>
+  <h2>شكرًا لتقييمكِ</h2>
+  <p class="hint">وصل رأيكِ، وسنستفيد منه في تحسين الركن.</p>
+  <a href="index.html">العودة إلى الركن</a>
+</div>
+</main>
+
+<footer>تصميم: Research by Eman</footer>
+
+<script>
+/* ربط النموذج بنموذج جوجل:
+   FORM_URL  رابط الإرسال، ينتهي بـ /formResponse
+   ENTRY     أرقام حقول النموذج (entry.xxxxxxxx) بحسب كل محور */
+const FORM_URL = "";
+const ENTRY = { design:"", nav:"", content:"", games:"", ghazal:"", benefit:"" };
+
+const AXES = [
+  ["design","التصميم والألوان"],
+  ["nav","سهولة التنقل واستخدام الركن"],
+  ["content","محتوى العربية والذكاء الاصطناعي"],
+  ["games","ألعاب الذكاء"],
+  ["ghazal","المساعدة غزل"]
+];
+const BENEFIT = ["نعم، استفدت كثيرًا","استفدت إلى حد ما","لم أستفد"];
+
+const rates = document.getElementById("rates");
+AXES.forEach(([k,t])=>{
+  let s="";
+  for(let i=5;i>=1;i--){
+    s+=`<input type="radio" name="${k}" id="${k}${i}" value="${i}"><label for="${k}${i}" title="${i} من 5" aria-label="${i} من 5">★</label>`;
+  }
+  rates.insertAdjacentHTML("beforeend",
+    `<div class="row" role="group" aria-label="${t}"><span class="lbl">${t}</span><div class="stars">${s}</div></div>`);
+});
+const ben = document.getElementById("benefit");
+BENEFIT.forEach((t,i)=>{
+  ben.insertAdjacentHTML("beforeend",
+    `<div class="opt"><input type="radio" name="benefit" id="b${i}" value="${t}"><label for="b${i}">${t}</label></div>`);
+});
+
+const f=document.getElementById("f"), msg=document.getElementById("msg"), send=document.getElementById("send");
+f.addEventListener("submit", async e=>{
+  e.preventDefault();
+  msg.className=""; msg.textContent="";
+  const v={};
+  for(const [k] of AXES){
+    const c=f.querySelector(`input[name="${k}"]:checked`);
+    if(!c){ msg.className="err"; msg.textContent="فضلًا قيّمي كل المحاور بالنجوم."; return; }
+    v[k]=c.value;
+  }
+  const b=f.querySelector('input[name="benefit"]:checked');
+  if(!b){ msg.className="err"; msg.textContent="فضلًا أجيبي عن سؤال الاستفادة."; return; }
+  v.benefit=b.value;
+
+  if(!FORM_URL || Object.values(ENTRY).some(x=>!x)){
+    msg.className="err"; msg.textContent="التقييم غير مفعّل بعد، سيعمل فور ربطه بنموذج جوجل.";
+    return;
+  }
+  send.disabled=true; send.textContent="جارٍ الإرسال…";
+  const body=new URLSearchParams();
+  for(const k in v) body.append(ENTRY[k], v[k]);
+  try{
+    await fetch(FORM_URL,{method:"POST",mode:"no-cors",body});
+    f.style.display="none";
+    document.getElementById("thanks").style.display="block";
+    window.scrollTo({top:0,behavior:"smooth"});
+  }catch(_){
+    send.disabled=false; send.textContent="إرسال التقييم";
+    msg.className="err"; msg.textContent="تعذّر الإرسال، تأكدي من الاتصال وحاولي مرة أخرى.";
+  }
+});
+</script>
+</body>
+</html>
