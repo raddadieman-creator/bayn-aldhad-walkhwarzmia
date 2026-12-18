@@ -9,43 +9,48 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--navy:#0A1B3D;--navy-2:#17295A;--cream:#F4F8FC;--cream-2:#E7EEF5;--blue:#4FA3D1;--blue-soft:#8BC5E5;--ink:#0A0F1A;--star-off:#C9D6E3;--star-on:#E9A93B;--ok:#1E7A4F;--err:#B3261E}
+:root{--ink:#2B1B4B;--violet:#7B3FE4;--pink:#FF5C9D;--coral:#FF8A5B;--sun:#FFC93C;--teal:#19C3B1;--sky:#3DB7FF;--bg:#FFF8EC;--line:#FFE3B8;--star-off:#E5DDF2;--star-on:#FFB300;--err:#D62F5B}
 *{box-sizing:border-box}
-body{margin:0;font-family:"Noto Kufi Arabic",system-ui,sans-serif;background:linear-gradient(180deg,var(--navy) 0,var(--navy-2) 260px,var(--cream) 260px);color:var(--ink);min-height:100vh}
-header{text-align:center;color:#fff;padding:28px 16px 70px}
-header img{width:84px;height:84px;border-radius:50%;object-fit:cover;background:#fff;border:3px solid var(--blue-soft)}
-header h1{font-size:1.45rem;margin:12px 0 4px;font-weight:800}
-header p{margin:0;color:var(--blue-soft);font-size:.95rem}
-main{max-width:640px;margin:-44px auto 0;padding:0 14px 40px}
-.card{background:#fff;border-radius:18px;box-shadow:0 8px 28px rgba(10,27,61,.14);padding:22px 20px;margin-bottom:16px}
-.card h2{font-size:1.05rem;margin:0 0 4px;color:var(--navy)}
-.hint{margin:0 0 14px;color:#4a5a70;font-size:.9rem;line-height:1.8}
+body{margin:0;font-family:"Noto Kufi Arabic",system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+header{text-align:center;color:#fff;padding:30px 16px 78px;background:linear-gradient(120deg,var(--violet) 0,var(--pink) 55%,var(--coral) 100%);border-radius:0 0 36px 36px;position:relative;overflow:hidden}
+header::before,header::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.16)}
+header::before{width:150px;height:150px;top:-50px;left:-30px}
+header::after{width:100px;height:100px;bottom:-30px;right:20px;background:rgba(255,201,60,.35)}
+header img{width:88px;height:88px;border-radius:50%;object-fit:cover;background:#fff;border:4px solid var(--sun);position:relative;z-index:1}
+header h1{font-size:1.55rem;margin:12px 0 4px;font-weight:800;position:relative;z-index:1}
+header p{margin:0;color:#FFF3D6;font-size:.95rem;position:relative;z-index:1}
+main{max-width:640px;margin:-46px auto 0;padding:0 14px 40px;position:relative}
+.card{background:#fff;border-radius:22px;box-shadow:0 10px 26px rgba(123,63,228,.16);padding:22px 20px;margin-bottom:16px;border-top:6px solid var(--sun)}
+.card:nth-of-type(2){border-top-color:var(--teal)}
+.card h2{font-size:1.1rem;margin:0 0 4px;color:var(--violet)}
+.hint{margin:0 0 14px;color:#6A5A88;font-size:.9rem;line-height:1.8}
 fieldset{border:0;padding:0;margin:0}
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--cream-2);flex-wrap:wrap}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:2px dashed var(--line);flex-wrap:wrap}
 .row:first-of-type{border-top:0}
-.row legend,.row .lbl{font-weight:600;font-size:.98rem;padding:0;float:none;width:auto}
+.row .lbl{font-weight:700;font-size:.98rem}
 .stars{display:flex;flex-direction:row-reverse;justify-content:flex-end;gap:2px}
 .stars input{position:absolute;opacity:0;width:1px;height:1px}
-.stars label{font-size:2rem;line-height:1;cursor:pointer;color:var(--star-off);padding:2px 3px;transition:transform .12s}
-.stars label:hover{transform:scale(1.15)}
-.stars input:checked ~ label,.stars label:hover,.stars label:hover ~ label{color:var(--star-on)}
-.stars input:focus-visible + label{outline:3px solid var(--blue);outline-offset:2px;border-radius:6px}
+.stars label{font-size:2.1rem;line-height:1;cursor:pointer;color:var(--star-off);padding:2px 3px;transition:transform .12s}
+.stars label:hover{transform:scale(1.2) rotate(-6deg)}
+.stars input:checked ~ label,.stars label:hover,.stars label:hover ~ label{color:var(--star-on);text-shadow:0 2px 8px rgba(255,179,0,.45)}
+.stars input:focus-visible + label{outline:3px solid var(--violet);outline-offset:2px;border-radius:6px}
 .opts{display:grid;gap:10px}
 .opt{position:relative}
 .opt input{position:absolute;opacity:0}
-.opt label{display:block;padding:13px 16px;border:2px solid var(--cream-2);border-radius:12px;cursor:pointer;font-weight:600;transition:.15s}
-.opt input:checked + label{border-color:var(--blue);background:#EAF5FB;color:var(--navy)}
-.opt input:focus-visible + label{outline:3px solid var(--blue);outline-offset:2px}
-button{width:100%;padding:15px;border:0;border-radius:14px;background:var(--navy);color:#fff;font:inherit;font-weight:700;font-size:1.05rem;cursor:pointer}
-button:hover{background:var(--navy-2)}
+.opt label{display:block;padding:14px 16px;border:2px solid var(--line);border-radius:14px;cursor:pointer;font-weight:700;background:#FFFCF5;transition:.15s}
+.opt label:hover{border-color:var(--teal)}
+.opt input:checked + label{border-color:var(--teal);background:linear-gradient(120deg,#DDF8F4,#E8F6FF);color:#0B7C70;transform:scale(1.015)}
+.opt input:focus-visible + label{outline:3px solid var(--violet);outline-offset:2px}
+button{width:100%;padding:16px;border:0;border-radius:16px;background:linear-gradient(120deg,var(--violet),var(--pink));color:#fff;font:inherit;font-weight:800;font-size:1.1rem;cursor:pointer;box-shadow:0 8px 20px rgba(255,92,157,.4)}
+button:hover{filter:brightness(1.07)}
 button:disabled{opacity:.6;cursor:wait}
-#msg{margin:12px 0 0;text-align:center;font-weight:600;min-height:1.4em}
+#msg{margin:12px 0 0;text-align:center;font-weight:700;min-height:1.4em}
 #msg.err{color:var(--err)}
 #thanks{display:none;text-align:center;padding:36px 20px}
-#thanks .big{font-size:3rem}
-#thanks h2{font-size:1.3rem;margin:8px 0}
-#thanks a{display:inline-block;margin-top:14px;color:var(--navy);font-weight:700}
-footer{text-align:center;color:#5b6b80;font-size:.85rem;padding:0 14px 26px}
+#thanks .big{font-size:3.4rem}
+#thanks h2{font-size:1.35rem;margin:8px 0}
+#thanks a{display:inline-block;margin-top:14px;color:#fff;background:var(--teal);padding:10px 22px;border-radius:12px;font-weight:700;text-decoration:none}
+footer{text-align:center;color:#8A7AA8;font-size:.85rem;padding:0 14px 26px}
 </style>
 </head>
 <body>
