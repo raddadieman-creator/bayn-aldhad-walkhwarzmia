@@ -2792,10 +2792,23 @@ function setKalimaBtn(on){
   const b = document.getElementById('kalimaBtn');
   if(b) b.textContent = on ? '⏹ إيقاف كلمة غزل' : '🎙 استمعي إلى كلمة غزل';
 }
+let kalimaAudio = null;
+function stopKalima(){
+  if(kalimaAudio){ kalimaAudio.pause(); kalimaAudio.currentTime = 0; }
+  document.getElementById('assistantBtn').classList.remove('talking');
+  setKalimaBtn(false);
+}
 function toggleKalima(){
-  if(kalimaPlaying){ stopSpeaking(); setKalimaBtn(false); return; }
+  if(kalimaPlaying){ stopKalima(); return; }
+  stopSpeaking();
+  if(!kalimaAudio){
+    kalimaAudio = new Audio('kalima-ghazal.mp3');
+    kalimaAudio.onended = stopKalima;
+    kalimaAudio.onerror = stopKalima;
+  }
   setKalimaBtn(true);
-  speakChunks(KALIMA_GHAZAL);
+  document.getElementById('assistantBtn').classList.add('talking');
+  kalimaAudio.play().catch(stopKalima);
 }
 
 // Initialize voice toggle UI state
