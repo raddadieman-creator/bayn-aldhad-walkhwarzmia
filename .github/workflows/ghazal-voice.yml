@@ -1,0 +1,32 @@
+name: ghazal-voice
+on:
+  push:
+    paths: ['.github/workflows/ghazal-voice.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install edge-tts
+      - name: Generate speech
+        run: |
+          python - <<'PY'
+          import re, json
+          s = open('index.html', encoding='utf-8').read()
+          a = json.loads(re.search(r'const KALIMA_GHAZAL = (\[.*?\]);', s, re.S).group(1))
+          open('/tmp/kalima.txt', 'w', encoding='utf-8').write('\n'.join(a))
+          PY
+          edge-tts --voice ar-SA-ZariyahNeural --rate=-5% --file /tmp/kalima.txt --write-media kalima-ghazal.mp3
+          test -s kalima-ghazal.mp3
+      - name: Commit audio
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add kalima-ghazal.mp3
+          git commit -m "كلمة غزل: ملف صوتي بصوت زارية"
+          git push
