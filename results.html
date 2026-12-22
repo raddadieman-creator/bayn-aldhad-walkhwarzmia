@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>نتائج تقييم الركن</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2B1B4B;--violet:#7B3FE4;--pink:#FF5C9D;--coral:#FF8A5B;--sun:#FFC93C;--teal:#19C3B1;--bg:#FFF8EC;--line:#FFE3B8}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Kufi Arabic",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{text-align:center;color:#fff;padding:26px 16px 60px;background:linear-gradient(120deg,var(--violet),var(--pink) 55%,var(--coral));border-radius:0 0 30px 30px}
+header h1{margin:0 0 4px;font-size:1.4rem}
+header p{margin:0;color:#FFF3D6;font-size:.92rem}
+main{max-width:720px;margin:-36px auto 0;padding:0 14px 40px}
+.card{background:#fff;border-radius:20px;box-shadow:0 10px 26px rgba(123,63,228,.16);padding:20px;margin-bottom:16px;border-top:6px solid var(--sun)}
+h2{margin:0 0 12px;font-size:1.05rem;color:var(--violet)}
+input[type=password]{width:100%;padding:13px;border:2px solid var(--line);border-radius:12px;font:inherit;margin-bottom:10px}
+button{padding:12px 20px;border:0;border-radius:12px;background:linear-gradient(120deg,var(--violet),var(--pink));color:#fff;font:inherit;font-weight:700;cursor:pointer}
+button.alt{background:var(--teal)}
+.err{color:#D62F5B;font-weight:700;margin:8px 0 0}
+.big{display:flex;gap:12px;flex-wrap:wrap}
+.stat{flex:1;min-width:130px;background:#FFFCF5;border:2px dashed var(--line);border-radius:14px;padding:14px;text-align:center}
+.stat b{display:block;font-size:1.8rem;color:var(--violet)}
+.bar{display:grid;grid-template-columns:150px 1fr 48px;gap:10px;align-items:center;margin:10px 0;font-weight:600;font-size:.93rem}
+.track{height:14px;background:#F0E9FA;border-radius:8px;overflow:hidden}
+.fill{height:100%;background:linear-gradient(90deg,var(--pink),var(--sun));border-radius:8px}
+.fill.t{background:linear-gradient(90deg,var(--teal),#3DB7FF)}
+.tools{display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:480px){.bar{grid-template-columns:1fr 48px}.bar span:first-child{grid-column:1/-1}}
+footer{text-align:center;color:#8A7AA8;font-size:.85rem;padding:0 14px 24px}
+</style>
+</head>
+<body>
+<header><h1>نتائج تقييم الركن</h1><p>بين الضاد والخوارزمية</p></header>
+<main>
+  <div class="card" id="login">
+    <h2>أدخلي رمز الدخول</h2>
+    <input type="password" id="code" placeholder="رمز الدخول" autocomplete="off">
+    <button id="go">عرض النتائج</button>
+    <p class="err" id="e"></p>
+  </div>
+  <div id="out" hidden>
+    <div class="card"><h2>ملخص</h2><div class="big" id="sum"></div></div>
+    <div class="card"><h2>متوسط التقييم من 5</h2><div id="avgs"></div></div>
+    <div class="card"><h2>هل استفدتِ من الركن؟</h2><div id="ben"></div></div>
+    <div class="tools"><button class="alt" id="csv">تنزيل الإجابات (CSV)</button><button id="re">تحديث</button></div>
+  </div>
+</main>
+<footer>تصميم: Research by Eman</footer>
+<script>
+const AX=[["design","التصميم والألوان"],["nav","سهولة التنقل واستخدام الركن"],["content","محتوى العربية والذكاء الاصطناعي"],["games","ألعاب الذكاء"],["ghazal","المساعدة غزل"]];
+const BEN=["نعم، استفدت كثيرًا","استفدت إلى حد ما","لم أستفد"];
+const $=id=>document.getElementById(id);
+let rows=[];
+async function load(){
+  $("e").textContent="";
+  let code=$("code").value||sessionStorage.getItem("rc")||"";
+  try{
+    const r=await fetch("/api/results",{headers:{"x-code":code}});
+    if(r.status===401){$("e").textContent="رمز الدخول غير صحيح.";return;}
+    const d=await r.json(); if(!d.ok) throw 0;
+    sessionStorage.setItem("rc",code); rows=d.rows; draw();
+  }catch(_){ $("e").textContent="تعذّر تحميل النتائج، حاولي مرة أخرى."; }
+}
+function draw(){
+  $("login").hidden=true; $("out").hidden=false;
+  const n=rows.length;
+  const all=n?rows.reduce((s,r)=>s+AX.reduce((a,[k])=>a+r[k],0)/AX.length,0)/n:0;
+  $("sum").innerHTML=`<div class="stat"><b>${n}</b>عدد المشاركات</div><div class="stat"><b>${n?all.toFixed(2):"-"}</b>المتوسط العام من 5</div>`;
+  $("avgs").innerHTML=AX.map(([k,t])=>{const m=n?rows.reduce((s,r)=>s+r[k],0)/n:0;
+    return `<div class="bar"><span>${t}</span><div class="track"><div class="fill" style="width:${m*20}%"></div></div><b>${n?m.toFixed(2):"-"}</b></div>`}).join("");
+  $("ben").innerHTML=BEN.map(t=>{const c=rows.filter(r=>r.benefit===t).length;const p=n?Math.round(c*100/n):0;
+    return `<div class="bar"><span>${t}</span><div class="track"><div class="fill t" style="width:${p}%"></div></div><b>${c}</b></div>`}).join("");
+}
+$("go").onclick=load; $("re").onclick=load;
+$("code").addEventListener("keydown",e=>{if(e.key==="Enter")load()});
+$("csv").onclick=()=>{
+  const h=["الوقت","التصميم","التنقل","المحتوى","الألعاب","غزل","الاستفادة"];
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const lines=[h.map(q).join(",")].concat(rows.map(r=>[r.t,r.design,r.nav,r.content,r.games,r.ghazal,r.benefit].map(q).join(",")));
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob(["\ufeff"+lines.join("\n")],{type:"text/csv;charset=utf-8"}));
+  a.download="ratings.csv"; a.click();
+};
+if(sessionStorage.getItem("rc")) load();
+</script>
+</body>
+</html>
